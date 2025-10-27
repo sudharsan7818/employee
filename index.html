@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="employeeApp">
+<head>
+  <meta charset="UTF-8">
+  <title>Employee Directory</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+  <script src="app.js"></script>
+</head>
+<body ng-controller="EmployeeController">
+
+  <div class="header">
+    <h1><i class="fa-solid fa-users"></i> Employee Directory</h1>
+  </div>
+
+  <div class="container">
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <input type="text" ng-model="searchTerm" placeholder="🔍 Search employees..." class="search-input"/>
+
+      <select ng-model="selectedDepartment" ng-options="dept for dept in departments" class="dropdown">
+        <option value="">All Departments</option>
+      </select>
+
+      <button ng-click="toggleSort('name')" class="btn sort-btn">
+        <i class="fa fa-sort"></i> Sort by Name
+      </button>
+    </div>
+
+    <!-- Employee Cards -->
+    <div class="card-container">
+      <div class="card"
+           ng-repeat="emp in employees 
+                      | employeeFilter:searchTerm:selectedDepartment 
+                      | orderBy:sortKey:reverseSort 
+                      | limitTo: pageSize : (currentPage-1)*pageSize"
+           ng-click="showDetails(emp)">
+        <div class="avatar">{{ emp.name.charAt(0) }}</div>
+        <h3>{{ emp.name }}</h3>
+        <p><strong>{{ emp.designation }}</strong></p>
+        <p>{{ emp.department }}</p>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination">
+      <button ng-disabled="currentPage === 1" ng-click="prevPage()">Prev</button>
+      <span>Page {{currentPage}} of {{totalPages()}}</span>
+      <button ng-disabled="currentPage === totalPages()" ng-click="nextPage()">Next</button>
+    </div>
+  </div>
+
+  <!-- Modal for Employee Details -->
+  <div class="modal" ng-show="selectedEmployee">
+    <div class="modal-content">
+      <span class="close" ng-click="closeModal()">&times;</span>
+      <h2>{{selectedEmployee.name}}</h2>
+      <p><strong>Designation:</strong> {{selectedEmployee.designation}}</p>
+      <p><strong>Department:</strong> {{selectedEmployee.department}}</p>
+      <p><strong>Email:</strong> {{selectedEmployee.email}}</p>
+    </div>
+  </div>
+
+</body>
+</html>
